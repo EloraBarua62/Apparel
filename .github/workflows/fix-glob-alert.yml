@@ -30,7 +30,8 @@ jobs:
               ...(pkg.resolutions || {}),
               glob: "^14.0.6",
               minimatch: "^11.0.10",
-              postcss: "^8.5.23"
+              postcss: "^8.5.23",
+              picomatch: "^2.3.2"
             };
             fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           '
@@ -39,7 +40,7 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v7
         with:
-          commit-message: "chore: force postcss >=8.5.23 in yarn.lock"
-          title: "Fix Dependabot security alerts (postcss)"
-          body: "Adds a Yarn resolution for `postcss@^8.5.23` and regenerates `yarn.lock` to resolve `postcss` Dependabot alerts."
+          commit-message: "chore: force picomatch >=2.3.2 in yarn.lock"
+          title: "Fix Dependabot security alerts (picomatch)"
+          body: "Adds a Yarn resolution for `picomatch@^2.3.2` and regenerates `yarn.lock` to resolve `picomatch` alert #41."
           branch: chore/fix-yarn-alerts
