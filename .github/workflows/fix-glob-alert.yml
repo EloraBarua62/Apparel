@@ -1,4 +1,25 @@
-- name: Upgrade next to 15.5.29 and update yarn.lock
+name: Fix Yarn Dependabot alerts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-deps:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Upgrade next to 15.5.29 and update yarn.lock
         env:
           CI: false
         run: |
@@ -9,3 +30,11 @@
             fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           '
           yarn install
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore: bump next to 15.5.29"
+          title: "Bump next from 15.5.28 to 15.5.29"
+          body: "Upgrades `next` to `15.5.29` and updates `yarn.lock` to resolve the remaining Next.js Dependabot alerts."
+          branch: chore/fix-next-alert
