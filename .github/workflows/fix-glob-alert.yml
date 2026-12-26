@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Force minimatch and glob resolutions and update yarn.lock
+      - name: Force resolutions and update yarn.lock
         env:
           CI: false
         run: |
@@ -29,7 +29,8 @@ jobs:
             pkg.resolutions = {
               ...(pkg.resolutions || {}),
               glob: "^14.0.6",
-              minimatch: "^11.0.10"
+              minimatch: "^11.0.10",
+              postcss: "^8.5.23"
             };
             fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           '
@@ -38,7 +39,7 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v7
         with:
-          commit-message: "chore: force minimatch >=11.0.10 and glob >=14.0.6 in yarn.lock"
-          title: "Fix Dependabot security alerts (minimatch & glob)"
-          body: "Adds Yarn resolutions for `minimatch@^11.0.10` and `glob@^14.0.6` and regenerates `yarn.lock` to resolve Dependabot alerts."
+          commit-message: "chore: force postcss >=8.5.23 in yarn.lock"
+          title: "Fix Dependabot security alerts (postcss)"
+          body: "Adds a Yarn resolution for `postcss@^8.5.23` and regenerates `yarn.lock` to resolve `postcss` Dependabot alerts."
           branch: chore/fix-yarn-alerts
