@@ -1,46 +1,11 @@
-name: Fix Yarn Dependabot alerts
-
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: write
-  pull-requests: write
-
-jobs:
-  update-deps:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Force resolutions and update yarn.lock
+- name: Upgrade next to 15.5.29 and update yarn.lock
         env:
           CI: false
         run: |
           node -e '
             const fs = require("fs");
             const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            pkg.resolutions = {
-              ...(pkg.resolutions || {}),
-              glob: "^14.0.6",
-              minimatch: "^11.0.10",
-              postcss: "^8.5.23",
-              picomatch: "^2.3.2"
-            };
+            if (pkg.dependencies?.next) pkg.dependencies.next = "15.5.29";
             fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           '
           yarn install
-
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v7
-        with:
-          commit-message: "chore: force picomatch >=2.3.2 in yarn.lock"
-          title: "Fix Dependabot security alerts (picomatch)"
-          body: "Adds a Yarn resolution for `picomatch@^2.3.2` and regenerates `yarn.lock` to resolve `picomatch` alert #41."
-          branch: chore/fix-yarn-alerts
