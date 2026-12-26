@@ -1,4 +1,4 @@
-name: Fix glob Dependabot alert
+name: Fix Yarn Dependabot alerts
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  update-glob:
+  update-deps:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -19,14 +19,18 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Force glob resolution and update yarn.lock
+      - name: Force minimatch and glob resolutions and update yarn.lock
         env:
           CI: false
         run: |
           node -e '
             const fs = require("fs");
             const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            pkg.resolutions = { ...(pkg.resolutions || {}), glob: "^14.0.6" };
+            pkg.resolutions = {
+              ...(pkg.resolutions || {}),
+              glob: "^14.0.6",
+              minimatch: "^11.0.10"
+            };
             fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           '
           yarn install
@@ -34,7 +38,7 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v7
         with:
-          commit-message: "chore: force glob >=14.0.6 in yarn.lock"
-          title: "Fix Dependabot security alerts (glob)"
-          body: "Adds a Yarn resolution for `glob@^14.0.6` and regenerates `yarn.lock` to resolve `glob` Dependabot alerts."
-          branch: chore/fix-glob-alert
+          commit-message: "chore: force minimatch >=11.0.10 and glob >=14.0.6 in yarn.lock"
+          title: "Fix Dependabot security alerts (minimatch & glob)"
+          body: "Adds Yarn resolutions for `minimatch@^11.0.10` and `glob@^14.0.6` and regenerates `yarn.lock` to resolve Dependabot alerts."
+          branch: chore/fix-yarn-alerts
